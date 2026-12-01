@@ -126,9 +126,9 @@ Each asset and trust boundary was reviewed against the six STRIDE categories: **
 | T2 | pip dependencies are pinned to exact versions, and pip-audit checks them for known vulnerabilities | Partial | pip-audit does not detect typosquats. Pin the base image by digest and review new dependencies by hand |
 | T3 | The ruleset requires the **Security gate** check | Open | Confirm the required check's source is pinned to GitHub Actions in the ruleset |
 | T4 | Branch protection routes every change through a pull request that must pass the gate | Partial | A PR's edited workflow judges itself. Review every `security.yml` diff by hand, and require a second reviewer if collaborators are added |
-| T5 | Actions are referenced by version tag | Open | Pin every action to a full commit hash, and use Dependabot to propose updates |
+| T5 | Every action is pinned to a full commit hash, and Dependabot proposes updates through pull requests that must pass the gate | Mitigated | Review each Dependabot action update before merging, especially major versions |
 | T6 | Every skipped check and dismissed alert carries a written reason, and the ZAP rule change is documented in the README | Partial | Review all skips and dismissals periodically so none outlives its reason |
-| T7 | pip-audit (SCA) and Trivy (image) fail the gate on fixable vulnerabilities, and the Dockerfile applies available OS patches | Partial | Known-vulnerability scanning does not catch malicious packages. Add Dependabot and an SBOM |
+| T7 | pip-audit (SCA) and Trivy (image) fail the gate on fixable vulnerabilities, the Dockerfile applies available OS patches, pip is removed from the runtime image, Dependabot proposes updates for pip packages and the base image, and Syft records an SBOM of every image | Partial | Known-vulnerability scanning does not catch malicious packages. Review new dependencies by hand |
 | T8 | Pull request history and written dismissal reasons give a record of changes | Partial | Document the intended protection settings in the repo and review them regularly |
 | T9 | Commits made in the GitHub web editor are signed by GitHub and show as Verified | Partial | Enable the ruleset option to require signed commits, if available |
 | T10 | Gitleaks scans the full history on every run, the repo stores no real secrets, and GitHub masks the workflow token in logs | Mitigated | Confirm push protection is enabled |
@@ -137,13 +137,13 @@ Each asset and trust boundary was reviewed against the six STRIDE categories: **
 | T13 | GitHub requires approval before running workflows from new contributors' pull requests | Partial | Add workflow concurrency so superseded runs are cancelled |
 | T14 | The gate fails closed on purpose, and a failed run can be re-run | Accepted | Document how to handle a prolonged outage without bypassing the gate |
 | T15 | Each job runs on an ephemeral GitHub-hosted runner with a read-only token by default, and the repo holds no secrets for a malicious build to steal | Mitigated | Keep secrets out of any workflow that runs on pull requests |
-| T16 | Workflow permissions are read-only except `security-events: write` and `pull-requests: read` | Partial | Move permissions to the job level so only the SARIF upload jobs get `security-events: write`, and pin actions |
+| T16 | Workflow permissions are read-only except `security-events: write` and `pull-requests: read` | Partial | Move permissions to the job level so only the SARIF upload jobs get `security-events: write` (actions are now pinned) |
 
-**Summary:** 3 mitigated, 9 partial, 2 open, 2 accepted.
+**Summary:** 4 mitigated, 9 partial, 1 open, 2 accepted.
 
 ### Priority actions
 
-1. Pin all actions to commit hashes and enable Dependabot (T2, T5, T7, T16).
+1. ~~Pin all actions to commit hashes and enable Dependabot (T2, T5, T7, T16).~~ Done.
 2. Move workflow permissions to the job level (T16).
 3. Pin the required check's source in the ruleset and review workflow changes by hand (T3, T4).
 4. Add a `.gitignore` for Terraform state and variable files before any deployment (T12).

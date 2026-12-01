@@ -133,6 +133,9 @@ Dependabot's first pull request proposed moving the base image from Python 3.12 
 ![Dependabot monitoring three ecosystems](docs/images/dependabot.png)
 *Dependabot watching the workflow's pinned actions, `app/requirements.txt`, and the base image in `app/Dockerfile`.*
 
+![SBOM saved as a build artifact](docs/images/sbom-artifact.png)
+*The Syft job's SPDX SBOM (`sbom.spdx.json`) saved as a build artifact on every run.*
+
 ## Using it in your own repo
 
 1. Copy `.github/workflows/security.yml` into your repository.

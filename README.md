@@ -1,5 +1,7 @@
 # DevSecOps Pipeline Template
 
+> ⚠️ **Practice branch: intentionally vulnerable.** This branch contains a deliberate broken-access-control flaw used for the secure code review and Burp Suite exercises. It runs only locally and in CI with fake data, and is never merged into `main`. See [docs/CODE_REVIEW.md](https://github.com/Kmorton0/devsecops-pipeline-template/blob/main/docs/CODE_REVIEW.md) on `main` for the write-up and fix.
+
 A reusable GitHub Actions pipeline that adds security gates to a Python service: static analysis, secret scanning, dependency scanning, infrastructure-as-code scanning, container scanning, and dynamic application testing. Scanner findings appear in the GitHub Security tab, the ZAP report is saved as a build artifact, and a single required check blocks merges that fail.
 
 > Demo project built on a sample app. It contains no employer code, configuration, or data.

@@ -53,7 +53,7 @@ docs/DEMO.md                     steps to trigger failing checks on purpose
 | [Secure code review](docs/CODE_REVIEW.md) | An insecure direct object reference (CWE-639, OWASP A01) added on a practice branch, how to spot it in review, and the fix | A custom rule, [`semgrep/flask-authz.yaml`](semgrep/flask-authz.yaml), that flags the flaw. Its tests pass, and it reports 1 finding on the vulnerable app and 0 on the fixed one |
 | [Burp Suite findings](docs/BURP_FINDINGS.md) | Manual testing of the same flaw with Burp Proxy and Repeater against the app running locally in Docker | Proved one user could read another's record (200), then retested the fix (403) |
 
-The vulnerable endpoint lives only on a practice branch that is never merged, runs only on my machine and in CI, and uses fake data.
+The vulnerable endpoint lives only on a practice branch, [`demo/vulnerable-endpoint`](https://github.com/Kmorton0/devsecops-pipeline-template/tree/demo/vulnerable-endpoint), that is never merged, runs only on my machine and in CI, and uses fake data.
 
 ## Branch protection
 
@@ -104,7 +104,7 @@ The pipeline builds the container, starts it on a private Docker network, and ru
 After the fixes the scan reports **0 warnings, 0 failures, 67 passes, and 1 informational note**. The headers are set for every response in one `after_request` hook in `app/app.py`, including 404 pages.
 
 ### 6. Supply chain hardening
-The threat model rated *"a third-party action referenced by a version tag is moved to malicious code"* as an open risk, and this project had already met the problem: the `trivy-action` release notes describe a previously compromised release. I closed it in three steps:
+The threat model rated *"a third-party action referenced by a version tag is moved to malicious code"* as an open risk, and this project had already met the problem: the `trivy-action` release notes describe a previously compromised release. I closed it in four steps:
 
 - **Pinned every action to a full 40-character commit hash**, with the version kept in a comment. For actions that use annotated tags (CodeQL and Trivy), I used the commit the tag points to, not the tag object's own hash.
 - **Added Dependabot** for GitHub Actions, pip and the Docker base image. Action updates are grouped into one pull request, and every update runs the full pipeline before it can merge.
@@ -149,7 +149,7 @@ Dependabot's first pull request proposed moving the base image from Python 3.12 
 
 - **Fail closed, but on actionable findings.** Trivy blocks on fixable HIGH/CRITICAL vulnerabilities; unfixed ones stay visible in the report.
 - **Pin by hash, update by pull request.** Tags can be moved, and hashes can't. Dependabot updates the hash and its version comment together, so pinning doesn't leave versions stale.
-- **Least privilege.** Workflow permissions are read-only except `security-events: write` for uploading SARIF.
+- **Least privilege.** Workflow permissions are read-only except `security-events: write` for uploading SARIF and `pull-requests: read`.
 - **One required check.** A single gate job keeps branch protection simple as scanners are added or swapped.
 - **Documented exceptions.** Every skipped check carries a written reason.
 - **Strict DAST gate.** ZAP runs without `-I`, so any warning fails the build. The tradeoff is that a ZAP update adding new rules could fail the pipeline without a code change; if that becomes noisy, the gate can move to a rules file that fails only on chosen rules.

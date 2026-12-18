@@ -122,7 +122,7 @@ After the fixes the scan reports **0 warnings, 0 failures, 67 passes, and 1 info
 
 ## Lessons learned
 
-- Action versions need checking. A pinned `trivy-action` tag I started with no longer existed, and the project's release notes mention a previously compromised release. Tags can move, so pinning to a commit SHA is the stronger practice (see roadmap).
+- Action versions need checking. A pinned `trivy-action` tag I started with no longer existed, and the project's release notes mention a previously compromised release. Tags can move, so pinning to a commit SHA is the stronger practice.
 - Scanner output needs triage. 49 findings turned out to be about a dozen distinct CVEs, most without fixes.
 - Some scanner rules alert no matter what you do. ZAP's cache rule reports a response as cacheable or as non-storable, so the right answer was to downgrade it with a written reason rather than weaken the header.
 - SARIF output ignores severity filters unless told otherwise (`limit-severities-for-sarif`), which can make a gate fail on findings you never meant to block on.
